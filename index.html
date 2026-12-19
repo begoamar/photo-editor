@@ -188,6 +188,28 @@ footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;paddin
   .item .meta{opacity:1;transform:none}
   #lb .p,#lb .nx{top:auto;bottom:3vh}
 }
+
+/* ===== JARVIS asistent ===== */
+#jv-fab{position:fixed;right:22px;bottom:22px;z-index:95;width:58px;height:58px;border-radius:50%;border:1px solid var(--blue);background:radial-gradient(circle at 35% 30%,#1b3a63,#06101d);color:var(--ice);font:600 11px var(--mono);letter-spacing:.08em;cursor:pointer;box-shadow:0 0 24px var(--glow);animation:jvp 3s ease-in-out infinite}
+@keyframes jvp{50%{box-shadow:0 0 38px var(--glow),0 0 0 8px rgba(79,157,255,.08)}}
+#jv{position:fixed;right:22px;bottom:92px;z-index:95;width:min(360px,calc(100vw - 32px));height:min(480px,70vh);display:none;flex-direction:column;background:rgba(5,12,22,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(79,157,255,.15)}
+#jv.open{display:flex}
+#jv header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font:500 11px var(--mono);letter-spacing:.14em;color:var(--ice)}
+#jv header span{display:flex;align-items:center;gap:8px}
+#jv header i{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue)}
+#jv header button{background:none;border:0;color:var(--mute);font-size:16px;cursor:pointer}
+#jv-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.45}
+#jv-log div{max-width:86%;padding:9px 12px;border-radius:12px}
+#jv-log .b{background:rgba(79,157,255,.12);border:1px solid var(--line);align-self:flex-start}
+#jv-log .u{background:var(--blue);color:#001226;align-self:flex-end;font-weight:400}
+#jv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+#jv-chips button{font:inherit;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ice);cursor:pointer}
+#jv-chips button:hover{border-color:var(--blue)}
+#jv form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+#jv input{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:inherit;font-size:14px;outline:0}
+#jv input:focus{border-color:var(--blue)}
+#jv form button{width:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ice);cursor:pointer;font-size:16px}
+#jv form button.on{background:var(--blue);color:#001226}
 </style>
 </head>
 <body>
@@ -287,6 +309,18 @@ footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;paddin
   <button class="nx" aria-label="Sljedeća">→</button>
   <div class="stage"></div>
   <div class="cap"></div>
+</div>
+
+<button id="jv-fab" aria-label="Otvori Jarvis asistenta">J.A.R.V.I.S</button>
+<div id="jv" role="dialog" aria-label="Jarvis asistent">
+  <header><span><i></i>JARVIS</span><button id="jv-x" aria-label="Zatvori">✕</button></header>
+  <div id="jv-log" aria-live="polite"></div>
+  <div id="jv-chips"></div>
+  <form id="jv-form" autocomplete="off">
+    <input id="jv-in" placeholder="Napiši ili reci naredbu…" aria-label="Poruka">
+    <button type="button" id="jv-mic" title="Govor" aria-label="Govor">🎤</button>
+    <button type="submit" aria-label="Pošalji">➤</button>
+  </form>
 </div>
 
 <script>
@@ -446,6 +480,49 @@ document.addEventListener('mouseover',e=>c2.classList.toggle('big',!!e.target.cl
 /* intro */
 addEventListener('load',()=>setTimeout(()=>{document.getElementById('loader').classList.add('done');document.body.classList.add('go')},1200));
 setTimeout(()=>{document.getElementById('loader').classList.add('done');document.body.classList.add('go')},3000);
+
+/* ===== JARVIS — asistent (radi lokalno, bez API ključa) ===== */
+(function(){
+  const $=id=>document.getElementById(id),fab=$('jv-fab'),box=$('jv'),log=$('jv-log'),inp=$('jv-in'),mic=$('jv-mic'),chips=$('jv-chips');
+  const say=(t,w)=>{const d=document.createElement('div');d.className=w;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+  let speak=false;
+  const talk=t=>{if(!speak||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hr-HR';speechSynthesis.speak(u)};
+  const reply=t=>{say(t,'b');talk(t)};
+  const go=id=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth'})};
+  const filter=f=>{go('radovi');const b=document.querySelector('#filters button[data-f="'+f+'"]');if(b)b.click();return !!b};
+  const has=(q,...w)=>w.some(x=>q.includes(x));
+  const INTENTS=[
+    [['pozdrav','bok','zdravo','hej','hello','dobar dan'],()=>'Pozdrav! Ja sam Jarvis. Mogu te voditi kroz stranicu, filtrirati radove i objasniti usluge. Što trebaš?'],
+    [['foto'],()=>filter('foto')&&'Prikazujem fotografije.'],
+    [['video','film','montaž'],()=>filter('video')&&'Prikazujem video radove.'],
+    [['dron'],()=>filter('dron')&&'Prikazujem dronske snimke.'],
+    [['ai ','ai-','reklam','umjetn'],()=>filter('ai')&&'Prikazujem AI radove i reklame.'],
+    [['sve radove','svi radovi','sve '],()=>filter('all')&&'Prikazujem sve radove.'],
+    [['rad','portfolio','galerij'],()=>{go('radovi');return 'Evo naših radova.'}],
+    [['usluge','usluga','što radite','sta radite','nudite','cijen','cjenik'],()=>{go('usluge');return 'Radimo fotografiju, video, dron (4K) i AI reklame. Za cijenu mi treba opis projekta — javi se u kontaktu.'}],
+    [['o nama','tko ste','ko ste','studio','diinal'],()=>{go('o-nama');return 'DIINAL je kreativni studio za foto i video: kinematografski kadar, dronovi i AI alati.'}],
+    [['kontakt','naruč','naruc','rezerv','snimanje','mail','email'],()=>{go('kontakt');return 'Vodim te na kontakt. Opiši projekt i javimo ti se.'}],
+    [['gore','početak','pocetak','vrh','top'],()=>{go('top');return 'Natrag na vrh.'}],
+    [['hvala'],()=>'Nema na čemu!'],
+    [['pomoć','pomoc','help','što možeš','sta mozes'],()=>'Probaj: "pokaži dron", "usluge", "kontakt", "o nama", "sve radove".']
+  ];
+  function handle(raw){
+    const q=' '+raw.toLowerCase().trim()+' ';
+    for(const [keys,fn] of INTENTS){if(keys.some(k=>q.includes(k))){const r=fn();if(r)return r}}
+    return 'Nisam siguran da razumijem. Probaj: "pokaži video", "usluge", "kontakt" ili "o nama".';
+  }
+  function send(t){t=t.trim();if(!t)return;say(t,'u');setTimeout(()=>reply(handle(t)),250)}
+  function open(v){box.classList.toggle('open',v);if(v)inp.focus()}
+  fab.onclick=()=>open(!box.classList.contains('open'));$('jv-x').onclick=()=>open(false);
+  $('jv-form').onsubmit=e=>{e.preventDefault();send(inp.value);inp.value=''};
+  [['Foto','pokaži foto'],['Video','pokaži video'],['Dron','pokaži dron'],['Usluge','usluge'],['Kontakt','kontakt']].forEach(([l,c])=>{
+    const b=document.createElement('button');b.textContent=l;b.onclick=()=>send(c);chips.appendChild(b)});
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){const r=new SR();r.lang='hr-HR';r.onresult=e=>{speak=true;send(e.results[0][0].transcript)};r.onend=()=>mic.classList.remove('on');
+    mic.onclick=()=>{try{r.start();mic.classList.add('on')}catch(_){}}}
+  else mic.style.display='none';
+  reply('Pozdrav, ja sam Jarvis. Kako ti mogu pomoći?');
+})();
 </script>
 </body>
 </html>
