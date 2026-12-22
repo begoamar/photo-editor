@@ -49,7 +49,7 @@ nav.solid{padding:16px 4vw;background:rgba(3,7,13,.72);backdrop-filter:blur(14px
 .menu a{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);position:relative;padding:6px 0;transition:color .3s}
 .menu a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--blue);transition:right .4s var(--ease)}
 .menu a:hover{color:var(--ink)}.menu a:hover::after{right:0}
-.btn{position:relative;display:inline-flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;padding:15px 28px;border:1px solid rgba(169,210,255,.4);border-radius:100px;overflow:hidden;isolation:isolate;transition:color .4s,border-color .4s}
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;padding:15px 28px;border:1px solid rgba(169,210,255,.4);border-radius:100px;overflow:hidden;isolation:isolate;transition:color .4s,border-color .4s,scale .35s var(--ease)}
 .btn::before{content:"";position:absolute;inset:0;background:var(--ice);transform:translateY(101%);border-radius:50%;scale:1.4 1;transition:transform .55s var(--ease);z-index:-1}
 .btn:hover{color:#031020;border-color:var(--ice)}.btn:hover::before{transform:none;border-radius:0}
 .btn.solid{background:var(--blue);border-color:var(--blue);color:#001226;font-weight:500}
@@ -177,6 +177,11 @@ footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;paddin
 #lb button:hover{background:var(--ink);color:#031020}
 #lb .x{top:3vh;right:4vw}#lb .p{left:3vw;top:50%}#lb .nx{right:3vw;top:50%}
 
+/* buttons grow slightly on hover */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .btn:hover,.filters button:hover,#lb button:hover{scale:1.05}
+}
+
 @media(max-width:900px){
   .menu{display:none}
   .hero-foot{flex-direction:column;align-items:flex-start;gap:26px}
@@ -189,6 +194,11 @@ footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;paddin
   #lb .p,#lb .nx{top:auto;bottom:3vh}
 }
 </style>
+<script>
+/* soft fade-in for images once loaded (load does not bubble, so capture) */
+const fadeIn=el=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0},{opacity:1}],{duration:800,easing:'ease'})};
+document.addEventListener('load',e=>{if(e.target.tagName==='IMG')fadeIn(e.target)},true);
+</script>
 </head>
 <body>
 
@@ -402,6 +412,7 @@ filters.onclick=e=>{const b=e.target.closest('button');if(!b)return;
 const lb=document.getElementById('lb'),stage=lb.querySelector('.stage'),cap=lb.querySelector('.cap');let cur=0;
 const visible=()=>ITEMS.filter(it=>curF==='all'||it.dataset.cat===curF);
 function show(it){const w=WORKS[it.dataset.i];stage.innerHTML=w.src?`<img src="${w.src}" alt="${w.t}">`:art(w).replace('class="art"','style="height:82vh;width:auto;max-width:88vw"');
+  if(!w.src)fadeIn(stage.firstElementChild);
   cap.innerHTML=`<small>${LABEL[w.cat]}</small>${w.t}`;}
 grid.onclick=e=>{const it=e.target.closest('.item');if(!it)return;e.preventDefault();const v=visible();cur=v.indexOf(it);show(it);lb.classList.add('open')};
 const step=d=>{const v=visible();cur=(cur+d+v.length)%v.length;show(v[cur])};
