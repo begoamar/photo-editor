@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DJI Mini 5 Pro — DIINAL</title>
+<meta name="description" content="DJI Mini 5 Pro u 3D-u: skrolaj kroz jedan let, od jutra do noći. DIINAL, dronsko snimanje.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<canvas id="scene" aria-label="3D model drona DJI Mini 5 Pro koji se pomjera dok skrolaš" role="img"></canvas>
+<div id="labels" aria-hidden="true">
+  <span data-part="prop">Propeleri</span>
+  <span data-part="camera">Kamera sa senzorom od 1″</span>
+  <span data-part="battery">Baterija, do 36 min leta</span>
+  <span data-part="lidar">LiDAR senzor</span>
+</div>
+
+<header>
+  <a class="brand" href="../index.html">DIINAL</a>
+  <a class="btn" href="../index.html#kontakt">Naruči snimanje</a>
+</header>
+
+<main>
+  <section class="hero" data-scene="hero">
+    <h1>Mini 5 Pro</h1>
+    <p>Jedan let, od jutra do noći. Skrolaj i poleti.</p>
+  </section>
+
+  <section class="left" data-scene="camera">
+    <div class="copy">
+      <h2>Veliki senzor u malom dronu</h2>
+      <p>Senzor od 1 inča i blenda f/1.8 čuvaju detalje i kad svjetla ponestane.</p>
+      <dl>
+        <div><dt>Fotografija</dt><dd>50 MP</dd></div>
+        <div><dt>Usporeni snimak</dt><dd>4K / 120</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="right" data-scene="gimbal">
+    <div class="copy">
+      <h2>Kamera se okreće za 225°</h2>
+      <p>Skrolaj polako i gledaj kako se rotira. Uspravni kadar za mreže snima se bez rezanja slike.</p>
+    </div>
+  </section>
+
+  <section class="left" data-scene="night">
+    <div class="copy">
+      <h2>Vidi prepreke i po noći</h2>
+      <p>LiDAR na prednjoj strani i senzori oko tijela otkrivaju zgrade u slabom svjetlu, pa se dron sigurnije vraća kući.</p>
+    </div>
+  </section>
+
+  <section class="top" data-scene="explode">
+    <div class="copy">
+      <h2>Sve ovo stane u oko 250 grama</h2>
+    </div>
+  </section>
+
+  <section class="right" data-scene="fold">
+    <div class="copy">
+      <h2>Sklopi ga i ponesi</h2>
+      <p>Krakovi se preklope uz tijelo i dron stane u manju torbu.</p>
+    </div>
+  </section>
+
+  <section class="end" data-scene="end">
+    <div class="copy">
+      <h2>Snimimo tvoj kadar iz zraka</h2>
+      <p>Nekretnine, svadbe, događaji i turizam.</p>
+      <a class="btn big" href="../index.html#kontakt">Naruči snimanje</a>
+    </div>
+  </section>
+</main>
+
+<footer>DJI i Mini 5 Pro su zaštitni znakovi kompanije DJI. Ovo nije službena DJI stranica. 3D model je ilustracija.</footer>
+<p id="nogl" hidden>Tvoj preglednik ne može prikazati 3D model. Tekst i kontakt rade normalno.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>
