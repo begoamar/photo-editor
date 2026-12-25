@@ -1,0 +1,71 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:C;font-weight:500;src:url(cormorant-latin-500-normal.woff2)}
+@font-face{font-family:C;font-weight:500;src:url(cormorant-latin-ext-500-normal.woff2);unicode-range:U+0100-02BA}
+@font-face{font-family:C;font-weight:500;font-style:italic;src:url(cormorant-latin-500-italic.woff2)}
+@font-face{font-family:C;font-weight:500;font-style:italic;src:url(cormorant-latin-ext-500-italic.woff2);unicode-range:U+0100-02BA}
+@font-face{font-family:J;src:url(jost-latin-400-normal.woff2)}
+@font-face{font-family:J;src:url(jost-latin-ext-400-normal.woff2);unicode-range:U+0100-02BA}
+body{margin:0;background:#000}canvas{display:block}</style><canvas id="c"></canvas><script>
+const q=new URLSearchParams(location.search),W=1080,H=+(q.get('h')||1920),c=document.getElementById('c');c.width=W;c.height=H;
+const g=c.getContext('2d'),U=document.createElement('canvas');U.width=W;U.height=H;const u=U.getContext('2d');
+const DUR=13,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const rnd=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),rgb=(a,o=1)=>`rgba(${a.map(Math.round)},${o})`;
+const HZ=Math.round(H*.70);
+// ridge lines by midpoint displacement
+function ridge(seed,peaks,rough){const r=rnd(seed),N=2048,a=new Float32Array(N+1);
+ const at=x=>{let i=0;while(i<peaks.length-2&&x>peaks[i+1][0])i++;const[p,s]=[peaks[i],peaks[i+1]];return p[1]+(s[1]-p[1])*(x-p[0])/(s[0]-p[0])};
+ const d=new Float32Array(N+1);for(let st=N,am=rough;st>1;st/=2,am*=.54)for(let i=st/2;i<N;i+=st)d[i]=(d[i-st/2]+d[i+st/2])/2+(r()-.5)*am;
+ for(let i=0;i<=N;i++)a[i]=at(i/N)+d[i];return a}
+const L=[
+ {a:ridge(11,[[0,.13],[.2,.19],[.36,.15],[.57,.335],[.7,.22],[.83,.26],[1,.15]],.07),n:[26,38,50],d:[206,158,122],p:6},
+ {a:ridge(29,[[0,.23],[.14,.27],[.34,.13],[.55,.10],[.78,.15],[.92,.23],[1,.2]],.06),n:[20,31,41],d:[139,111,99],p:14},
+ {a:ridge(47,[[0,.12],[.2,.15],[.45,.055],[.66,.05],[.88,.125],[1,.15]],.04),n:[13,23,30],d:[72,69,70],p:26},
+ {a:ridge(83,[[0,.075],[.15,.06],[.38,.02],[.6,.016],[.84,.05],[1,.085]],.02),n:[7,14,18],d:[25,34,36],p:42,t:1}];
+const rs=rnd(5),stars=Array.from({length:170},()=>[rs()*W,rs()*HZ*.72,rs()*1.5+.5,rs()*6]);
+const rt=rnd(9),trees=Array.from({length:190},()=>[rt(),rt()]).filter(t=>t[0]<.36||t[0]>.66);
+const grain=document.createElement('canvas');grain.width=grain.height=256;{const x=grain.getContext('2d'),im=x.createImageData(256,256),r=rnd(3);for(let i=0;i<im.data.length;i+=4){const v=r()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=13}x.putImageData(im,0,0)}
+const logo=new Image();
+function land(t,k){ // everything above the waterline, onto u
+ u.setTransform(1,0,0,1,0,0);u.globalCompositeOperation='source-over';
+ let s=u.createLinearGradient(0,0,0,HZ);[[0,[5,10,15],[28,49,62]],[.45,[9,19,27],[88,103,108]],[.72,[17,32,43],[205,150,104]],[1,[27,45,56],[250,208,150]]].forEach(e=>s.addColorStop(e[0],rgb(mix(e[1],e[2],k))));
+ u.fillStyle=s;u.fillRect(0,0,W,H);
+ for(const[x,y,r,p]of stars){u.fillStyle=rgb([235,238,240],(1-ss(0,.45,k))*(.45+.3*Math.sin(t*1.7+p)));u.beginPath();u.arc(x,y,r,0,7);u.fill()}
+ const z=1+t*.006;u.setTransform(z,0,0,z,W/2*(1-z),HZ*(1-z));
+ const sx=W*.40,sy=HZ-W*(.10+.20*k);
+ let G=u.createRadialGradient(sx,sy,0,sx,sy,W*1.0);G.addColorStop(0,rgb([255,236,196],.95*k));G.addColorStop(.09,rgb([255,214,150],.6*k));G.addColorStop(.4,rgb([240,170,105],.24*k));G.addColorStop(1,rgb([230,150,90],0));
+ u.globalCompositeOperation='screen';u.fillStyle=G;u.fillRect(-50,-50,W+100,H);
+ u.fillStyle=rgb([255,246,222],ss(.35,.8,k));u.beginPath();u.arc(sx,sy,34,0,7);u.fill();u.globalCompositeOperation='source-over';
+ L.forEach((l,i)=>{const off=(t-6)*l.p*.35,N=l.a.length-1,e=60;const col=mix(l.n,l.d,k);
+  const Y=x=>HZ-l.a[Math.round(cl((x+e-off)/(W+2*e))*N)]*W*1.25;
+  let f=u.createLinearGradient(0,HZ-W*.42,0,HZ);f.addColorStop(0,rgb(col));f.addColorStop(1,rgb(mix(col,mix([34,50,60],[246,196,146],k),l.t?.04:.5)));
+  u.fillStyle=f;u.beginPath();u.moveTo(-e,HZ+4);for(let x=-e;x<=W+e;x+=2)u.lineTo(x,Y(x));u.lineTo(W+e,HZ+4);u.fill();
+  if(l.t){u.fillStyle=rgb(col);for(const[a,b]of trees){const x=a*(W+2*e)-e+off,h=26+b*58,y=Y(x)+6;u.beginPath();u.moveTo(x,y-h);for(let j=1;j<=5;j++){const w=h*.045*j+1.5;u.lineTo(x+w,y-h+h*j/5);u.lineTo(x+w*.5,y-h+h*j/5-1)}for(let j=5;j>=1;j--){const w=h*.045*j+1.5;u.lineTo(x-w*.5,y-h+h*j/5-1);u.lineTo(x-w,y-h+h*j/5)}u.fill()}}
+  else{ // drifting fog between ridges
+   for(let j=0;j<4;j++){const x=((j*.31+i*.17+t*.006*(i+1))%1.3-.15)*W,y=HZ-W*(.15-.045*i)+j%2*16,R=W*.36;u.save();u.translate(x,y);u.scale(1,.13);const F=u.createRadialGradient(0,0,0,0,0,R);const fc=mix([70,92,104],[255,220,178],k);F.addColorStop(0,rgb(fc,.34));F.addColorStop(1,rgb(fc,0));u.fillStyle=F;u.fillRect(-R,-R,2*R,2*R);u.restore()}}
+ });u.setTransform(1,0,0,1,0,0)}
+function text(lines,y,size,o,dy=0,it){g.save();g.globalAlpha=o;g.textAlign='center';g.fillStyle='#fbf3e4';g.shadowColor='rgba(5,12,16,.55)';g.shadowBlur=34;
+ lines.forEach((s,i)=>{g.font=`${it&&it[i]?'italic ':''}500 ${size}px C`;g.fillText(s,W/2,y+dy+i*size*1.0)});g.restore()}
+const io=(t,a,b,f=.55)=>ss(a,a+f,t)*(1-ss(b-f,b,t));
+function draw(t,still){
+ const k=ss(2.6,7.2,t),end=still?0:ss(9.1,10.1,t);land(t,k);g.globalAlpha=1;g.drawImage(U,0,0);
+ // lake: mirrored strips, ripples grow toward the viewer
+ for(let y=HZ;y<H;y+=1){const d=(y-HZ)/(H-HZ),sy=HZ-(y-HZ)*1.12-2,a=1+d*9,dx=Math.sin(y*.21/(1+d*2)-t*1.5)*a*.6+Math.sin(y*.077+t*.9)*a*.5;g.drawImage(U,0,Math.max(0,sy),W,1,dx-14,y,W+28,1)}
+ g.globalCompositeOperation='multiply';g.fillStyle=rgb(mix([255,255,255],[255,222,180],k));g.fillRect(0,HZ,W,H-HZ);g.globalCompositeOperation='source-over';
+ let w=g.createLinearGradient(0,HZ,0,H);w.addColorStop(0,'rgba(8,18,23,.10)');if(still)w.addColorStop(.35,'rgba(5,12,16,.72)');w.addColorStop(1,still?'rgba(5,12,16,.95)':'rgba(5,12,16,.82)');g.fillStyle=w;g.fillRect(0,HZ,W,H-HZ);
+ g.fillStyle=rgb([255,232,196],.05+.10*k);g.fillRect(0,HZ-1,W,2);
+ let v=g.createLinearGradient(0,0,0,H*.5);v.addColorStop(0,'rgba(6,14,19,.5)');v.addColorStop(1,'rgba(6,14,19,0)');g.fillStyle=v;g.fillRect(0,0,W,H*.5);
+ if(end){g.fillStyle=`rgba(7,14,17,${.86*end})`;g.fillRect(0,0,W,H)}
+ if(still){text(['Mir koji','možeš vidjeti.'],H*.165,150,1,0,[0,1]);
+  g.drawImage(logo,W/2-135,H*.742,270,270);foot(H*.955,1)}
+ else{
+  text(['Dok svijet','još spava,'],H*.225,132,1-ss(2.3,2.85,t));
+  text(['čekam','svjetlo.'],H*.225,132,io(t,2.95,5.5),(1-ss(2.95,3.7,t))*18,[0,1]);
+  text(['Mir koji','možeš vidjeti.'],H*.225,150,io(t,5.7,9.5,.8),(1-ss(5.7,6.7,t))*18,[0,1]);
+  if(end){const o=ss(9.6,10.5,t),s=720+(1-o)*-24;g.globalAlpha=o;g.drawImage(logo,W/2-s/2,H*.40-s/2,s,s);g.globalAlpha=1;
+   text(['Planine, jezera i svjetlo.'],H*.632,66,ss(10.1,10.9,t),0,[1]);foot(H*.70,ss(10.5,11.3,t))}}
+ for(let y=0;y<H;y+=256)for(let x=0;x<W;x+=256)g.drawImage(grain,x,y);
+}
+function foot(y,o){g.save();g.globalAlpha=o;g.textAlign='center';g.fillStyle='#e6c48a';g.font='400 46px J';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=16;g.fillText('@diinal1   ·   diinal.si',W/2,y);g.restore()}
+window.ready=(async()=>{await Promise.all(['500 50px C','italic 500 50px C','400 50px J'].map(f=>document.fonts.load(f,'aćčšžđ')));logo.src='../../../branding/final/diinal-zlatna.svg';await logo.decode();draw(+(q.get('t')||8),q.has('still'))})();
+</script>
